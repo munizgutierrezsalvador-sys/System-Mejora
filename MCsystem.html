@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dalti Enterprise Pro</title>
+    <style>
+        :root { --bg: #000; --txt: #fff; --card: #1a1a1a; --accent: #ffffff; --radius: 15px; --green: #2ecc71; --red: #e74c3c; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: var(--bg); color: var(--txt); padding: 20px; }
+        .v-stack { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 450px; margin: 0 auto; }
+        .btn-rect { 
+            background: var(--accent); color: #000; border: none; padding: 20px; 
+            border-radius: var(--radius); font-weight: bold; font-size: 0.9rem; 
+            cursor: pointer; transition: 0.2s; text-transform: uppercase;
+        }
+        .btn-rect:active { transform: scale(0.96); }
+        .btn-sec { background: #333; color: #fff; }
+        .btn-excel { background: var(--green); color: #fff; margin-bottom: 10px; }
+        .btn-del { background: var(--red); color: #fff; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.6rem; }
+        .view { display: none; } .active { display: block; }
+        .card { background: var(--card); padding: 15px; border-radius: var(--radius); border: 1px solid #333; margin-bottom: 10px; }
+        input, select, textarea { width: 100%; padding: 15px; margin: 5px 0; border-radius: 10px; border: 1px solid #444; background: #000; color: #fff; box-sizing: border-box; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.7rem; }
+        th, td { border: 1px solid #333; padding: 10px; text-align: left; }
+        .header { text-align: center; margin-bottom: 25px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="header"><h2 onclick="location.reload()">SISTEMA DALTI</h2></div>
+
+<!-- MENU PRINCIPAL -->
+<div id="v-menu" class="view active">
+    <div class="v-stack">
+        <button class="btn-rect" onclick="loadAudit('5s')">Auditorías 5's</button>
+        <button class="btn-rect" onclick="loadAudit('basicos')">Auditorías Básicos</button>
+        <button class="btn-rect" onclick="showView('v-accion')">Agregar Acción</button>
+        <button class="btn-rect btn-sec" onclick="loginAdmin()">🔒 Configuración</button>
+    </div>
+</div>
+
+<!-- SUB-MENU CONFIGURACIÓN -->
+<div id="v-admin-menu" class="view">
+    <h3 style="text-align:center">Panel de Configuración</h3>
+    <div class="v-stack">
+        <button class="btn-rect" onclick="showView('v-db-acciones')">Histórico Acciones</button>
+        <button class="btn-rect" onclick="showView('v-db-5s')">Histórico 5's</button>
+        <button class="btn-rect" onclick="showView('v-db-basicos')">Histórico Básicos</button>
+        <button class="btn-rect" onclick="showView('v-config-cat')">Ajustes de Auditoría</button>
+        <button class="btn-rect btn-sec" onclick="showView('v-menu')">← Salir</button>
+    </div>
+</div>
+
+<!-- VISTAS DE TABLAS -->
+<div id="v-db-acciones" class="view db-view">
+    <h3>Histórico Acciones</h3>
+    <input type="text" placeholder="🔍 Buscar..." onkeyup="filterTable('t-db-acciones', this.value)" style="border-color: var(--green); margin-bottom: 15px;">
+    <button class="btn-rect btn-excel" onclick="exportExcel('acciones')">Exportar a Excel</button>
+    <div class="card" style="overflow-x:auto"><table id="t-db-acciones"><thead><tr><th>ID</th><th>Fecha</th><th>Problema</th><th>Responsable</th><th>Acción</th></tr></thead><tbody></tbody></table></div>
+    <button class="btn-rect btn-sec" style="width:100%" onclick="showView('v-admin-menu')">Volver</button>
+</div>
+
+<div id="v-db-5s" class="view db-view">
+    <h3>Histórico 5's</h3>
+    <input type="text" placeholder="🔍 Buscar..." onkeyup="filterTable('t-db-5s', this.value)" style="border-color: var(--green); margin-bottom: 15px;">
+    <button class="btn-rect btn-excel" onclick="exportExcel('h_5s')">Exportar a Excel</button>
+    <div class="card" style="overflow-x:auto"><table id="t-db-5s"><thead><tr><th>Fecha</th><th>Área</th><th>Resultado</th><th>Acción</th></tr></thead><tbody></tbody></table></div>
+    <button class="btn-rect btn-sec" style="width:100%" onclick="showView('v-admin-menu')">Volver</button>
+</div>
+
+<div id="v-db-basicos" class="view db-view">
+    <h3>Histórico Básicos</h3>
+    <input type="text" placeholder="🔍 Buscar..." onkeyup="filterTable('t-db-basicos', this.value)" style="border-color: var(--green); margin-bottom: 15px;">
+    <button class="btn-rect btn-excel" onclick="exportExcel('h_basicos')">Exportar a Excel</button>
+    <div class="card" style="overflow-x:auto"><table id="t-db-basicos"><thead><tr><th>Fecha</th><th>Área</th><th>Resultado</th><th>Acción</th></tr></thead><tbody></tbody></table></div>
+    <button class="btn-rect btn-sec" style="width:100%" onclick="showView('v-admin-menu')">Volver</button>
+</div>
+
+<!-- VISTAS DE REGISTRO -->
+<div id="v-accion" class="view">
+    <h3>Nueva Acción</h3>
+    <div class="card v-stack">
+        <input type="text" id="p-prob" placeholder="Problema">
+        <input type="text" id="p-acc" placeholder="Acción">
+        <input type="text" id="p-resp" placeholder="Responsable">
+        <input type="date" id="p-fecha">
+        <button class="btn-rect" onclick="dbSave('acciones')">Guardar</button>
+        <button class="btn-rect btn-sec" onclick="showView('v-menu')">Volver</button>
+    </div>
+</div>
+
+<div id="v-audit" class="view">
+    <h3 id="audit-title">Auditoría</h3>
+    <div class="card"><select id="audit-area-select" onchange="renderAuditPoints()"></select></div>
+    <div id="audit-points-container"></div>
+    <button class="btn-rect" style="width:100%" onclick="dbSave('auditoria')">Registrar Auditoría</button>
+    <button class="btn-rect btn-sec" style="width:100%; margin-top:10px;" onclick="showView('v-menu')">Cancelar</button>
+</div>
+
+<!-- AJUSTES CATÁLOGOS -->
+<div id="v-config-cat" class="view">
+    <h3>Ajustes de Auditoría</h3>
+    <div class="card v-stack">
+        <select id="cfg-type"><option value="5s">5's</option><option value="basicos">Básicos</option></select>
+        <input type="text" id="cfg-area" placeholder="Nombre de Área">
+        <textarea id="cfg-points" placeholder="Puntos (separados por coma)"></textarea>
+        <button class="btn-rect" onclick="saveConfig()">Actualizar Catálogo</button>
+        <button class="btn-rect btn-sec" onclick="showView('v-admin-menu')">Volver</button>
+    </div>
+</div>
+
+<script>
+    const admins = ["RigEnr", "SilRey", "CinFlr", "SalMun"];
+    const pass = "MejoraDalti.";
+
+    function showView(id) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id.startsWith('v-db-')) refreshTables();
+    }
+
+    function loginAdmin() {
+        const u = prompt("Usuario:"); const p = prompt("Contraseña:");
+        if(admins.includes(u) && p === pass) showView('v-admin-menu'); else alert("Error");
+    }
+
+    function filterTable(tableId, value) {
+        const rows = document.querySelectorAll(`#${tableId} tbody tr`);
+        rows.forEach(row => row.style.display = row.textContent.toLowerCase().includes(value.toLowerCase()) ? '' : 'none');
+    }
+
+    function dbSave(tabla) {
+        let db = JSON.parse(localStorage.getItem('db_pro') || '{"acciones":[], "h_5s":[], "h_basicos":[]}');
+        const hoy = new Date().toLocaleDateString();
+        if(tabla === 'acciones') {
+            db.acciones.push({id: Date.now(), fecha: hoy, prob: document.getElementById('p-prob').value, resp: document.getElementById('p-resp').value, status: 'Proceso'});
+        } else {
+            db[window.currentType === '5s' ? 'h_5s' : 'h_basicos'].push({id: Date.now(), fecha: hoy, area: document.getElementById('audit-area-select').value, res: "Completada"});
+        }
+        localStorage.setItem('db_pro', JSON.stringify(db));
+        alert("Guardado"); showView('v-menu');
+    }
+
+    function deleteItem(tabla, id) {
+        if(!confirm("¿Eliminar este registro permanentemente?")) return;
+        let db = JSON.parse(localStorage.getItem('db_pro'));
+        db[tabla] = db[tabla].filter(item => item.id !== id);
+        localStorage.setItem('db_pro', JSON.stringify(db));
+        refreshTables();
+    }
+
+    function refreshTables() {
+        const db = JSON.parse(localStorage.getItem('db_pro')) || {acciones:[], h_5s:[], h_basicos:[]};
+        const fill = (id, data, tablaKey) => {
+            const tb = document.querySelector(`#t-db-${id} tbody`); tb.innerHTML = '';
+            data.forEach(r => {
+                let row = id === 'acciones' ? `<td>${r.fecha}</td><td>${r.prob}</td><td>${r.resp}</td><td>${r.status}</td>` : `<td>${r.fecha}</td><td>${r.area}</td><td>${r.res}</td>`;
+                tb.innerHTML += `<tr>${row}<td><button class="btn-del" onclick="deleteItem('${tablaKey}', ${r.id})">X</button></td></tr>`;
+            });
+        };
+        fill('acciones', db.acciones, 'acciones'); fill('5s', db.h_5s, 'h_5s'); fill('basicos', db.h_basicos, 'h_basicos');
+    }
+
+    function exportExcel(tabla) {
+        const db = JSON.parse(localStorage.getItem('db_pro'))[tabla];
+        if(!db || db.length === 0) return alert("Sin datos");
+        let csv = "\uFEFF" + Object.keys(db[0]).filter(k => k!=='id').join(",") + "\n";
+        db.forEach(r => {
+            let {id, ...rest} = r;
+            csv += Object.values(rest).join(",") + "\n";
+        });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+        link.download = `Dalti_${tabla}.csv`; link.click();
+    }
+
+    function saveConfig() {
+        let cfg = JSON.parse(localStorage.getItem('dal_cfg') || '{"5s":{}, "basicos":{}}');
+        cfg[document.getElementById('cfg-type').value][document.getElementById('cfg-area').value] = document.getElementById('cfg-points').value.split(',');
+        localStorage.setItem('dal_cfg', JSON.stringify(cfg)); alert("Actualizado");
+    }
+
+    function loadAudit(t) {
+        const cfg = JSON.parse(localStorage.getItem('dal_cfg') || '{"5s":{}, "basicos":{}}');
+        const sel = document.getElementById('audit-area-select');
+        sel.innerHTML = '<option value="">Área...</option>';
+        Object.keys(cfg[t]).forEach(a => sel.innerHTML += `<option>${a}</option>`);
+        window.currentType = t; showView('v-audit');
+    }
+
+    function renderAuditPoints() {
+        const cfg = JSON.parse(localStorage.getItem('dal_cfg'))[window.currentType];
+        const cont = document.getElementById('audit-points-container'); cont.innerHTML = '';
+        cfg[document.getElementById('audit-area-select').value].forEach(p => {
+            cont.innerHTML += `<div class="card"><p>${p}</p><select><option>Cumple</option><option>Fuera</option></select></div>`;
+        });
+    }
+</script>
+</body>
+</html>
